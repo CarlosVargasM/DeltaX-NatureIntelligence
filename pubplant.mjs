@@ -29,3 +29,26 @@ export async function fetchPubPlant(fetcher=fetch){
  if(!r.ok)throw Error('HTTP '+r.status);
  return parsePubPlant(await r.text());
 }
+
+// Compact factual index; no third-party abstracts, full TSV or publication titles are mirrored.
+export const INDEX='https://raw.githubusercontent.com/CarlosVargasM/DeltaX-NatureIntelligence/main/data/pubplant-index.json';
+export function parsePubPlantIndex(data){
+ if(data?.schema!==1||data.source!==SOURCE||data.doi!==DOI||!/^\d{4}-\d{2}-\d{2}$/.test(data.updated)||!Array.isArray(data.rows)||!data.rows.length||data.count!==data.rows.length||! /^[a-f0-9]{64}$/.test(data.sourceSha256))throw Error('Invalid PubPlant index');
+ const seen=new Set(), rows=data.rows.map((r,i)=>{
+  if(!Array.isArray(r)||r.length!==3||r.some(x=>typeof x!=='string'||!x.trim())||!/^\d{4}-\d{2}-\d{2}$/.test(r[2]))throw Error('Invalid PubPlant index record '+i);
+  const key=JSON.stringify(r);if(seen.has(key))throw Error('Duplicate PubPlant fact record');seen.add(key);
+  return {species:r[0],family:r[1],published:r[2]};
+ });
+ return {source:SOURCE,doi:DOI,updated:data.updated,sourceSha256:data.sourceSha256,rows};
+}
+export async function fetchPubPlantIndex(fetcher=fetch){
+ const failures=[];
+ for(const url of [INDEX,'./data/pubplant-index.json']){
+  try{const r=await fetcher(url,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+   if(!r.ok)throw Error('HTTP '+r.status);
+   const catalogue=parsePubPlantIndex(await r.json());
+   return {...catalogue,indexLocation:url===INDEX?'repository':'pages-fallback'};
+  }catch(e){failures.push(e.message);}
+ }
+ throw Error('PubPlant index unavailable: '+failures.join('; '));
+}

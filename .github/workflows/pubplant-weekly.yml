@@ -1,0 +1,57 @@
+name: PubPlant weekly catalogue
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pubplant-weekly.yml'
+      - 'scripts/update-pubplant.mjs'
+      - 'pubplant.mjs'
+permissions:
+  contents: write
+concurrency:
+  group: pubplant-catalogue
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test catalogue parser and index reader
+        run: node --test tests/pubplant.test.mjs
+      - name: Validate and refresh only when the official version changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          tsv="$RUNNER_TEMP/pubplant.tab"
+          old_tag="$RUNNER_TEMP/pubplant.old-etag"
+          new_tag="$RUNNER_TEMP/pubplant.new-etag"
+          if [[ -f data/pubplant-index.json ]]; then
+            node --input-type=module -e 'import fs from "node:fs";const d=JSON.parse(fs.readFileSync("data/pubplant-index.json","utf8"));fs.writeFileSync(process.argv[1],d.etag||"")' "$old_tag"
+          else
+            : > "$old_tag"
+          fi
+          status=$(curl --fail --silent --show-error --location --retry 3 --max-time 90 --etag-compare "$old_tag" --etag-save "$new_tag" --output "$tsv" --write-out '%{http_code}' https://www.plabipd.de/json/pubplant.tab)
+          if [[ "$status" == "304" ]]; then
+            echo "Official catalogue unchanged."
+            exit 0
+          fi
+          [[ "$status" == "200" ]]
+          node scripts/update-pubplant.mjs "$tsv" data/pubplant-index.json "$new_tag"
+          if git diff --quiet -- data/pubplant-index.json && [[ -z "$(git status --porcelain -- data/pubplant-index.json)" ]]; then
+            echo "No catalogue change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pubplant-index.json
+          git commit -m "Refresh PubPlant factual index"
+          git push origin HEAD:main
