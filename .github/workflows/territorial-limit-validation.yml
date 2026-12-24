@@ -17,8 +17,8 @@ jobs:
       - run: |
           node --input-type=module <<'JS'
           import {territorialTaxon,polygonWkt} from './territory-taxon.mjs';
-          const ring=(x,y,n)=>{const r=Array.from({length:n},(_,i)=>[x+0.01*Math.cos(i*2*Math.PI/n),y+0.01*Math.sin(i*2*Math.PI/n)]);r.push(r[0]);return r};
+          const ring=(x,y,n)=>{const r=Array.from({length:n},(_,i)=>[x+0.9*Math.cos(i*2*Math.PI/n),y+0.01*Math.sin(i*2*Math.PI/n)]);r.push(r[0]);return r};
           for(const n of [600]){const geometry={type:'Polygon',coordinates:[ring(-79.55,8.96,n)]};
-            try{const r=await territorialTaxon('Ficus insipida','Panamá',geometry,async(url,opts)=>{const response=await fetch(url,opts);console.log('HTTP',n,url.length,response.status);if(!response.ok)console.log((await response.clone().text()).slice(0,500));return response});if(!Number.isSafeInteger(r.localCount))throw Error('No count');if(!r.method)throw Error('Fallback not exercised');console.log(geometry.type,r.source.length,r.localCount,r.method)}catch(e){console.error(n,e.message);if(n===600)process.exitCode=1}
+            try{const r=await territorialTaxon('Plantae','Panamá',geometry,async(url,opts)=>{const response=await fetch(url,opts);console.log('HTTP',n,url.length,response.status);if(!response.ok)console.log((await response.clone().text()).slice(0,500));return response});if(!Number.isSafeInteger(r.localCount))throw Error('No count');if(!r.method)throw Error('Fallback not exercised');if(r.localCount<=300)throw Error('Insufficient real records to establish pagination');console.log(geometry.type,r.source.length,r.localCount,r.method)}catch(e){console.error(n,e.message);if(n===600)process.exitCode=1}
           }
           JS
