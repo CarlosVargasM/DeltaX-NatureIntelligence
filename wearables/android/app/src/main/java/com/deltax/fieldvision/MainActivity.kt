@@ -138,9 +138,7 @@ class MainActivity: ComponentActivity() {
  }
  private fun request(u:String,k:String,q:String,iso:String,region:String,b:Bitmap):String {
    val url=URL(u);require(url.protocol=="https"&&url.userInfo==null)
-   val factor=minOf(1.0,1600.0/maxOf(b.width,b.height));val im=if(factor<1)Bitmap.createScaledBitmap(b,(b.width*factor).toInt().coerceAtLeast(1),(b.height*factor).toInt().coerceAtLeast(1),true)else b
-   val bytes=ByteArrayOutputStream().apply{im.compress(Bitmap.CompressFormat.JPEG,85,this)}.toByteArray()
-   if(im!==b)im.recycle()
+   val bytes=ByteArrayOutputStream().apply{check(b.compress(Bitmap.CompressFormat.JPEG,100,this))}.toByteArray()
    val body=JSONObject().put("country",iso).put("territory",region).put("question",q).put("jpeg",Base64.encodeToString(bytes,Base64.NO_WRAP)).toString()
    val con=url.openConnection() as HttpsURLConnection
    try{con.instanceFollowRedirects=false;con.requestMethod="POST";con.connectTimeout=15000;con.readTimeout=60000;con.doOutput=true;con.setRequestProperty("Authorization","Bearer "+k);con.setRequestProperty("Content-Type","application/json");con.outputStream.use{it.write(body.toByteArray(Charsets.UTF_8))};if(con.responseCode!=200)error("Servidor HTTP "+con.responseCode);return JSONObject(con.inputStream.bufferedReader().use{it.readText()}).getString("answer")}finally{con.disconnect()}
