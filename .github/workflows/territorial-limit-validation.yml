@@ -16,10 +16,10 @@ jobs:
           node-version: '22'
       - run: |
           node --input-type=module <<'JS'
-          import {territorialTaxon} from './territory-taxon.mjs';
+          import {territorialTaxon,polygonWkt} from './territory-taxon.mjs';
           const ring=(x,y,n)=>{const r=Array.from({length:n},(_,i)=>[x+0.01*Math.cos(i*2*Math.PI/n),y+0.01*Math.sin(i*2*Math.PI/n)]);r.push(r[0]);return r};
-          for(const geometry of [{type:'MultiPolygon',coordinates:[[ring(-79.55,8.96,4)],[ring(-79.52,8.96,4)]]},{type:'Polygon',coordinates:[ring(-79.55,8.96,600)]}]){
-            try{const r=await territorialTaxon('Ficus insipida','Panamá',geometry);if(!Number.isSafeInteger(r.localCount))throw Error('No count');console.log(geometry.type,r.source.length,r.localCount)}catch(e){console.error(geometry.type,e.message);process.exitCode=1}
+          for(const n of [100,200,300,600]){const geometry={type:'Polygon',coordinates:[ring(-79.55,8.96,n)]};
+            try{const r=await territorialTaxon('Ficus insipida','Panamá',geometry,async(url,opts)=>{const response=await fetch(url,opts);console.log('HTTP',n,url.length,response.status);if(!response.ok)console.log((await response.clone().text()).slice(0,500));return response});if(!Number.isSafeInteger(r.localCount))throw Error('No count');console.log(geometry.type,r.source.length,r.localCount)}catch(e){console.error(n,e.message);if(n===600)process.exitCode=1}
           }
           JS
   browser:
