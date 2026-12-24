@@ -7,3 +7,9 @@ class TestField(unittest.TestCase):
         with self.assertRaises(ValueError): validate({**self.data(),"jpeg":"wrong"})
     def test_reject_bad_country(self):
         with self.assertRaises(ValueError): validate({**self.data(),"country":"US"})
+
+    def test_long_context(self):
+        q="a"*1200; territory="b"*1000
+        result=validate({**self.data(),"question":q,"territory":territory})
+        self.assertEqual(result["question"],q)
+        self.assertEqual(result["territory"],territory)
