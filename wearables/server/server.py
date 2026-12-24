@@ -1,7 +1,8 @@
 """DeltaX Leaf visual question endpoint. Deploy behind HTTPS with private authentication."""
 import os, hmac, base64, json, urllib.request, urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-MAX_BYTES = 6_000_000
+MAX_IMAGE_BYTES = int(os.environ.get('DX_MAX_IMAGE_BYTES', '20000000'))
+MAX_BYTES = 4 * ((MAX_IMAGE_BYTES + 2) // 3) + 1_000_000
 COUNTRIES = {"PAN": "Panamá", "SLV": "El Salvador", "PER": "Perú", "DOM": "República Dominicana"}
 SYSTEM = """Eres el asistente de campo DeltaX. Responde en español comprensible y breve para audio.
 Prioriza árboles, cultivos, vegetación, aves y fauna de Panamá cuando country=PAN.
@@ -18,6 +19,7 @@ def validate(data):
         raise ValueError("Imagen no válida")
     try: raw = base64.b64decode(photo, validate=True)
     except Exception as exc: raise ValueError("JPEG inválido") from exc
+    if len(raw) > MAX_IMAGE_BYTES: raise ValueError("Imagen supera el tamaño configurado del motor")
     if len(raw) < 4 or not raw.startswith(b"\xff\xd8\xff") or not raw.endswith(b"\xff\xd9"):
         raise ValueError("Se requiere JPEG")
     territory = data.get("territory", "")
