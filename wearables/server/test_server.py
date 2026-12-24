@@ -13,3 +13,9 @@ class TestField(unittest.TestCase):
         result=validate({**self.data(),"question":q,"territory":territory})
         self.assertEqual(result["question"],q)
         self.assertEqual(result["territory"],territory)
+
+    def test_image_above_old_transport_limit(self):
+        raw=b"\xff\xd8\xff"+b"x"*5_000_000+b"\xff\xd9"
+        encoded=base64.b64encode(raw).decode()
+        self.assertGreater(len(encoded),6_000_000)
+        self.assertEqual(validate({**self.data(),"jpeg":encoded})["jpeg"],encoded)
