@@ -13,8 +13,8 @@ let generation = 0;
 let matches = [];
 
 async function silhouette(file) {
-    if (!file || file.size > 8_000_000 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        throw new Error('Usa fotografías JPEG, PNG o WebP de hasta 8 MB.');
+    if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        throw new Error('Usa fotografías JPEG, PNG o WebP.');
     }
     const image = await createImageBitmap(file);
     const canvas = document.createElement('canvas');
@@ -86,7 +86,7 @@ form.addEventListener('submit', async event => {
     const request = generation;
     try {
         const files = [...references.files];
-        if (!files.length || files.length > 20) throw new Error('Selecciona entre 1 y 20 referencias.');
+        if (!files.length) throw new Error('Selecciona al menos una referencia.');
         const target = await silhouette(query.files[0]);
         const results = [];
         for (const file of files) {
