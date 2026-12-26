@@ -5,7 +5,9 @@ async function load(){clear();let token=rev,a=Object.fromEntries(new FormData($(
 if(window.L){map=L.map('map').setView(sites.SV,6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18}).addTo(map);new ResizeObserver(()=>map.invalidateSize()).observe($('map'))}if(window.echarts){chart=echarts.init($('chart'));new ResizeObserver(()=>chart.resize()).observe($('chart'))}load();
 // The reference point only locates the existing viewport; user selects a real search extent.
 globalThis.addEventListener("deltax:cooperative",({detail:c})=>{
-  country="El Salvador";
+  const name=({SV:"El Salvador",PE:"Perú",DO:"República Dominicana",PA:"Panamá"})[c?.country];
+  if(!name)return;
+  country=name;
   [...$("countries").children].forEach(b=>b.classList.toggle("active",b.textContent===country));
   $("form").elements.region.value="";
   setBox(null);
