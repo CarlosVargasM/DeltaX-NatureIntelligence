@@ -1,7 +1,7 @@
 name: Integrated modules offline checks
 on:
   push:
-    branches: ['integration/nature-intelligence']
+    branches: ['main', 'integration/nature-intelligence']
   workflow_dispatch:
 permissions:
   contents: read
