@@ -1,7 +1,9 @@
 name: Meta model access verification
+# SAM 2 and DINOv2 are open. SAM 3 and DINOv3 also need an account approved by Meta: they are checked
+# only when the repository has the HF_TOKEN secret, and a notice says when they were not.
 on:
   push:
-    paths: ['.github/workflows/meta-model-access.yml']
+    paths: ['.github/workflows/meta-model-access.yml', 'model_preflight.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,31 +11,40 @@ jobs:
   access:
     runs-on: ubuntu-latest
     env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      AUTHORIZED_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: pip install huggingface_hub
       - run: |
           python - <<'PY'
           import os
-          from huggingface_hub import HfApi, hf_hub_download
-          from model_preflight import MODELS
-          token=os.environ.get('HF_TOKEN')
-          if not token: raise SystemExit('HF_TOKEN not configured; authorized private model access cannot be verified')
-          api=HfApi(token=token)
-          failed=[]
-          for key,repo in MODELS.items():
-              try:
-                  info=api.model_info(repo,files_metadata=True)
-                  hf_hub_download(repo,'config.json',revision=info.sha,token=token)
-                  weights=[x for x in info.siblings if x.rfilename.endswith('.safetensors')]
-                  if not weights: raise ValueError('No safetensors listed')
-                  from huggingface_hub import get_hf_file_metadata,hf_hub_url
-                  for w in weights:
-                      get_hf_file_metadata(hf_hub_url(repo,w.rfilename,revision=info.sha),token=token)
-                  print(key,info.sha,'weight files accessible:',len(weights))
-              except Exception as e:
-                  print(key,'access check failed:',type(e).__name__)
-                  failed.append(key)
-          if failed: raise SystemExit('Unavailable: '+','.join(failed))
+          from huggingface_hub import HfApi, get_hf_file_metadata, hf_hub_download, hf_hub_url
+          from model_preflight import AUTHORIZED_MODELS, OPEN_MODELS, inventory
+          token=os.environ.get('AUTHORIZED_TOKEN') or None
+          def check(models,token):
+              failed=[]
+              for key,repo in models.items():
+                  try:
+                      info=HfApi(token=token or False).model_info(repo)
+                      hf_hub_download(repo,'config.json',revision=info.sha,token=token or False)
+                      weights=[x for x in info.siblings if x.rfilename.endswith('.safetensors')]
+                      if not weights: raise ValueError('No safetensors listed')
+                      for w in weights:
+                          get_hf_file_metadata(hf_hub_url(repo,w.rfilename,revision=info.sha),token=token or False)
+                      print(key,info.sha,'weight files accessible:',len(weights))
+                  except Exception as e:
+                      print(key,'access check failed:',type(e).__name__)
+                      failed.append(key)
+              return failed
+          failed=check(OPEN_MODELS,None)
+          if token: failed+=check(AUTHORIZED_MODELS,token)
+          else: print('::notice::Not checked, they need an approved account: '+', '.join(AUTHORIZED_MODELS))
+          if failed: raise SystemExit('::error::Unavailable: '+', '.join(failed))
+          folder='model'
+          repo=OPEN_MODELS['dinov2-s']
+          for name in ('config.json','model.safetensors'): hf_hub_download(repo,name,local_dir=folder,token=False)
+          print(inventory('dinov2-s',folder))
           PY
