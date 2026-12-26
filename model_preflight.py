@@ -4,7 +4,11 @@ import hashlib
 import json
 from pathlib import Path
 
-MODELS={"sam3":"facebook/sam3","dinov3-s":"facebook/dinov3-vits16-pretrain-lvd1689m","dinov3-b":"facebook/dinov3-vitb16-pretrain-lvd1689m"}
+# Open models (Apache 2.0): anyone can download them.
+OPEN_MODELS={"sam2":"facebook/sam2.1-hiera-small","dinov2-s":"facebook/dinov2-small","dinov2-b":"facebook/dinov2-base"}
+# Their owner approves each account before the download.
+AUTHORIZED_MODELS={"sam3":"facebook/sam3","dinov3-s":"facebook/dinov3-vits16-pretrain-lvd1689m","dinov3-b":"facebook/dinov3-vitb16-pretrain-lvd1689m"}
+MODELS={**OPEN_MODELS,**AUTHORIZED_MODELS}
 
 def sha256(path):
     h=hashlib.sha256()
