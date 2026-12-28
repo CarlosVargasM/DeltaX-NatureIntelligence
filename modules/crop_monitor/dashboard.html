@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeltaX · Monitoreo de cultivos</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1714;--panel:#172420;--accent:#95e6b1;--muted:#adc0b6;--line:#344a40}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui;color:#f1f7f2}header{padding:24px 4vw;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:20px;flex-wrap:wrap}h1{font-size:23px;margin:0}main{padding:24px 4vw;display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:20px}.panel{background:var(--panel);padding:18px;border:1px solid var(--line);border-radius:12px}input{max-width:230px;font-size:12px}label{display:grid;gap:5px;color:var(--muted)}#frame{position:relative;background:#0a100d;overflow:hidden;border-radius:6px;min-height:160px}canvas{display:block;width:100%;height:auto}#empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);pointer-events:none}#empty[hidden]{display:none}.zone{padding:13px 0;border-top:1px solid var(--line)}.zone h3{margin:0 0 8px;font-size:15px}.stat{font-size:24px;font-weight:650;color:var(--accent)}.muted{color:var(--muted);font-size:13px}#counts{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 18px}#error{color:#ffb78e;max-width:600px}p{line-height:1.5}small{display:block}@media(max-width:850px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>DeltaX <span style="color:var(--accent)">/ Crop Monitor</span></h1><label>Captura original<input id="image" type="file" accept="image/*"></label><label>Resultado del análisis<input id="report" type="file" accept="application/json,.json"></label><div id="error" role="alert"></div></header>
+<main><section class="panel"><div class="muted" id="context">Seleccione una captura y su resultado JSON local.</div><div id="counts"></div><div id="frame"><canvas id="canvas"></canvas><div id="empty">Vista de detecciones</div></div><p class="muted">Los recuadros muestran detecciones visibles por fotograma. No constituyen inventario ni diagnóstico.</p></section><aside class="panel"><h2>Zonas y sensores</h2><div id="zones" class="muted">Sin datos.</div><p id="source" class="muted"></p></aside></main>
+<script type="module">
+const by=id=>document.getElementById(id), canvas=by("canvas"), ctx=canvas.getContext("2d");
+let generation=0;
+const stateLabel={not_measured:"Sin medición válida",measured_no_threshold:"Medición sin umbral configurado",below_configured_threshold:"Bajo el umbral configurado",at_or_above_configured_threshold:"En/sobre el umbral configurado"};
+const el=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;return n};
+function clear(){ctx.clearRect(0,0,canvas.width,canvas.height);by("empty").hidden=false;by("zones").replaceChildren(el("p","Sin datos."));by("counts").replaceChildren();by("source").textContent="";by("error").textContent="";by("context").textContent="Seleccione una captura y su resultado JSON local."}
+async function render(){
+ const token=++generation;clear();
+ const img=by("image").files[0], f=by("report").files[0];if(!img||!f)return;
+ try{
+ const r=JSON.parse(await f.text());if(r.schema!=="deltax-crop-monitor-v1")throw Error("Formato JSON no reconocido.");
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await img.arrayBuffer())),b=>b.toString(16).padStart(2,"0")).join("");
+ if(digest!==r.image_sha256)throw Error("La captura no coincide con el resultado.");
+ const im=await createImageBitmap(img);if(token!==generation){im.close();return}
+ if(im.width!==r.width||im.height!==r.height){im.close();throw Error("Dimensiones no coinciden.")}
+ canvas.width=Math.min(1400,im.width);canvas.height=Math.round(canvas.width*im.height/im.width);ctx.drawImage(im,0,0,canvas.width,canvas.height);im.close();by("empty").hidden=true;
+ const W=canvas.width,H=canvas.height;ctx.lineWidth=Math.max(2,W/500);ctx.font=Math.max(13,W/65)+"px system-ui";
+ for(const z of r.zones){const [a,b,c,d]=z.box;ctx.setLineDash([7,6]);ctx.strokeStyle="#70dbe5";ctx.strokeRect(a*W,b*H,(c-a)*W,(d-b)*H);ctx.setLineDash([])}
+ for(const d of r.detections){const [a,b,c,e]=d.box;ctx.strokeStyle="#9df0ae";ctx.strokeRect(a*W,b*H,(c-a)*W,(e-b)*H);
+ const label=d.category+" "+Math.round(d.detector_score*100)+"%";const tw=ctx.measureText(label).width+10;const tx=Math.max(0,Math.min(a*W,W-tw));const ty=Math.max(0,b*H-24);ctx.fillStyle="#10271b";ctx.fillRect(tx,ty,tw,24);ctx.fillStyle="#ecfff0";ctx.fillText(label,tx+5,ty+17)}
+ by("context").textContent=[r.territory_id,r.camera_id,r.captured_at,r.mode].join(" · ");
+ by("counts").replaceChildren(...Object.entries(r.visible_counts).map(([name,count])=>{const b=el("div","");b.append(el("div",String(count),"stat"),el("span",name,"muted"));return b}));
+ by("zones").replaceChildren(...r.zones.map(z=>{const b=el("div","","zone");b.append(el("h3",z.zone_id+" · "+z.crop),el("p",Object.entries(z.visible_counts).map(([k,v])=>k+": "+v).join(" · ")||"Sin detecciones"),el("p",stateLabel[z.soil.state]||z.soil.state));if(z.soil.value!==undefined)b.append(el("strong",z.soil.value+" % VWC"));if(z.soil.threshold_pct!==undefined)b.append(el("small","Umbral "+z.soil.threshold_pct+" % VWC"));if(z.soil.reason)b.append(el("small",z.soil.reason));return b}));
+ by("source").textContent="Motor: "+(r.detector.provider||"desconocido")+" · "+(r.detector.verification||"no verificado")+". "+r.unassigned_detections+" detecciones sin zona asignada.";
+ }catch(e){if(token===generation){clear();by("error").textContent=e.message}}
+}
+by("image").addEventListener("change",render);by("report").addEventListener("change",render);
+</script></body></html>

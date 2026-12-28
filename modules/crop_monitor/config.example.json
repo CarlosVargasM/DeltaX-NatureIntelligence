@@ -1,0 +1,11 @@
+{
+  "territory_id":"DEMO-REPLACE",
+  "camera_id":"CAM-REPLACE",
+  "mode":"example_configuration",
+  "prompts":{"coffee plant":"plant","coffee cherry":"fruit","leaf":"leaf"},
+  "min_score":0.5,
+  "dedup_iou":0.7,
+  "sensor_max_age_seconds":3600,
+  "zones":[{"id":"zone-1","crop":"coffee","box":[0,0,0.5,1],"sensor_id":"sensor-1"},
+           {"id":"zone-2","crop":"coffee","box":[0.5,0,1,1]}]
+}
