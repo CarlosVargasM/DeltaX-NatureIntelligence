@@ -43,3 +43,6 @@ RGB: presencia visible, *posible* anomalía cromática, conteo por fotograma, fr
 7. Integrar observaciones numéricas y fuente en registros territoriales de DeltaX por ID existente tras definir su contrato de intercambio; sin escribir MRV/EE desde este módulo.
 
 Estado: integración de código local, entradas JSON, pruebas sintéticas. No se descargaron datasets ni checkpoints, no se midió precisión agrícola ni ejecutó inferencia Meta/RF-DETR en este entorno. El repositorio ya contenía instrucciones de autorización Meta, que permanecen vigentes.
+
+### Extensión de captura continua
+El módulo stream ofrece monitoreo periódico con intervalo elegido por operador, reutilización de instancia RF-DETR y registros JSONL. No guarda imágenes por defecto. Se probó el procesamiento y borrado de capturas temporales con un detector de prueba; sigue pendiente la prueba end-to-end de cámara y modelos reales, y el tracking multiobjeto.

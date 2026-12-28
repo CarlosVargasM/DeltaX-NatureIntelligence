@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from .monitor import fingerprint, required_text
 
-def run(image_path, checkpoint, manifest, prompts):
+def load_detector(checkpoint, manifest, prompts):
     if manifest.get("license") != "Apache-2.0" or manifest.get("rights_verified") is not True:
         raise ValueError("Use a specifically rights-reviewed Apache-2.0 checkpoint")
     if manifest.get("variant") not in ("nano", "small", "medium", "large", "seg-nano", "seg-small", "seg-medium", "seg-large"):
@@ -24,6 +24,15 @@ def run(image_path, checkpoint, manifest, prompts):
     import importlib.metadata
     # Recent official RF-DETR API; refuse unsafe pickle loading.
     model = RFDETR.from_checkpoint(str(path), trust_checkpoint=False)
+    expected = {"nano":"RFDETRNano","small":"RFDETRSmall","medium":"RFDETRMedium","large":"RFDETRLarge","seg-nano":"RFDETRSegNano","seg-small":"RFDETRSegSmall","seg-medium":"RFDETRSegMedium","seg-large":"RFDETRSegLarge"}[manifest["variant"]]
+    if type(model).__name__ != expected:
+        raise ValueError("Checkpoint architecture does not match rights-reviewed variant")
+    provenance = {"provider":"RF-DETR","variant":manifest["variant"],"revision":manifest["revision"],
+                  "checkpoint_sha256":digest,"package_version":importlib.metadata.version("rfdetr"),
+                  "rights":"operator_declared","verification":"local_runner_completed"}
+    return lambda image_path: predict(image_path, model, classes, provenance)
+
+def predict(image_path, model, classes, provenance):
     with Image.open(image_path) as source:
         image = ImageOps.exif_transpose(source).convert("RGB")
     w, h = image.size
@@ -42,6 +51,7 @@ def run(image_path, checkpoint, manifest, prompts):
             seg["mask"] = "".join("1" if v else "0" for v in np.asarray(mask).ravel())
         segments.append(seg)
     return {"schema":"deltax-vision-v1","image_sha256":fingerprint(image_path),"width":w,"height":h,"segments":segments,
-            "detector":{"provider":"RF-DETR","variant":manifest["variant"],"revision":manifest["revision"],
-                        "checkpoint_sha256":digest,"package_version":importlib.metadata.version("rfdetr"),
-                        "rights":"operator_declared","verification":"local_runner_completed"}}
+            "detector":provenance}
+
+def run(image_path, checkpoint, manifest, prompts):
+    return load_detector(checkpoint, manifest, prompts)(image_path)

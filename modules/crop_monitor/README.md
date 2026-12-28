@@ -39,3 +39,9 @@ Abrir `dashboard.html` en un navegador local (si la política del navegador impi
 Cada registro tiene ground_truth (image_sha256, evaluated_categories, objects con category y box) y report (resultado del monitor). Anotar todas las instancias de las categorías evaluadas. La prueba no certifica ni mediciones ni modelos.
 
 [Investigación, opciones y validación](../../docs/crop-monitor-research.md).
+
+### Monitoreo periódico real desde cámara USB
+```bash
+python -m modules.crop_monitor.stream --camera 0 --config /ruta/config.json --interval-seconds 10 --rf-checkpoint /ruta/entrenado.pth --rf-manifest /ruta/manifest.json --sensors /ruta/lecturas.json --output /ruta/observaciones.jsonl
+```
+También admite --sam con --peopleops y --authorization. El intervalo es elegido por operador, sin límite fijo de número de capturas; Ctrl-C detiene. RF-DETR mantiene el modelo cargado entre capturas; SAM usa el proceso compartido por captura. La operación requiere cámara y checkpoint reales. Cada resultado conserva el hash y no acumula fotos, que se procesan temporalmente y se eliminan. La latencia se registra en consola, no se promete FPS. Es monitoreo periódico de una cámara fija; aún no hay seguimiento de IDs de objetos ni conteo único en recorridos con cámara móvil.
