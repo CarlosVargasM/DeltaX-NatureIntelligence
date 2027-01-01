@@ -10,6 +10,11 @@
    "archivo": "programas/suelo_y_especies.py",
    "bytes": 10124,
    "sha256": "3d5c3a436d3ff22f30c18c05b46e1c76de9af599e986ad656293d8b19fc60894"
+  },
+  {
+   "archivo": "consumo/especies.csv",
+   "bytes": 612720,
+   "sha256": "23acaa381f5d7e6ecc0c379192a0afdd37393db44ad9046c3eaafb6d50178eca"
   }
  ]
 }
