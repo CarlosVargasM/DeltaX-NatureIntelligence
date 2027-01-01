@@ -1,0 +1,31 @@
+{
+ "esquema": "deltax.tabla-cientifica.v1",
+ "fecha": "2027-01-01",
+ "tablas": {
+  "especies_por_registrar.csv": {
+   "titulo": "Especies que faltan por registrar, estimador Chao1",
+   "tipo": "estimación",
+   "filas": 66,
+   "fuente": "GBIF, consulta del 1 de enero de 2027",
+   "periodo": "Registros hasta 2026; consulta del 1 de enero de 2027",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "grupo": "aves, plantas, mamíferos o insectos",
+    "registros": "número",
+    "vistas": "especies distintas",
+    "estimadas_minimo": "mínimo esperado",
+    "bajo": "límite del 95 %",
+    "alto": "límite del 95 %",
+    "completo_pct": "% ya registrado"
+   },
+   "control_de_calidad": "Intervalo del 95 % del estimador Chao1",
+   "notas": null,
+   "licencia": "Cálculo de DeltaX sobre registros CC0, CC BY y CC BY-NC",
+   "programa": "brechas_calculo.py",
+   "actualizacion": "Semestral",
+   "la_pueden_leer": [],
+   "bytes": 2397,
+   "sha256": "1c7ebeae6189d1af5a163d059b7e5bea9353917f999ad944e37d2d81491be496"
+  }
+ }
+}

@@ -1,0 +1,22 @@
+[
+ {
+  "archivo": "consumo/habitat.py",
+  "bytes": 2330,
+  "sha256": "7a39ed47e89bd57273c382429a735174b39987997cade31bffaa20112ab812f5"
+ },
+ {
+  "archivo": "datos/cientificos/README.md",
+  "bytes": 661,
+  "sha256": "5c6d1bec90ea1ae58b63c9c86bb44b205f4543b7e72d4236a33f4e1d0c5267fa"
+ },
+ {
+  "archivo": "datos/cientificos/especies_por_registrar.csv",
+  "bytes": 2397,
+  "sha256": "1c7ebeae6189d1af5a163d059b7e5bea9353917f999ad944e37d2d81491be496"
+ },
+ {
+  "archivo": "datos/cientificos/metadatos.json",
+  "bytes": 1048,
+  "sha256": "3464de2f2f767523d76d860967d03bcea133f9d7459bad58d9381e7d040fc3a1"
+ }
+]
