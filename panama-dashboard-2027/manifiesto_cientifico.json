@@ -6,8 +6,8 @@
  },
  {
   "archivo": "datos/cientificos/README.md",
-  "bytes": 1045,
-  "sha256": "db9091f6c5125bb151c29b9ff1ff2f128a37746a58b51e814627daa74ff37922"
+  "bytes": 1774,
+  "sha256": "86347f65dd42047b4fc4d0cf65837d1e72d9451c41d8dee41857ac80f6ce85cd"
  },
  {
   "archivo": "datos/cientificos/especies_por_registrar.csv",
@@ -16,7 +16,7 @@
  },
  {
   "archivo": "datos/cientificos/metadatos.json",
-  "bytes": 1664,
-  "sha256": "d5c05bd8cd6835b9cd3e9dec0410341bed3a85a57c3f235864bc127bcac9de45"
+  "bytes": 1734,
+  "sha256": "3f34980d4b2bb05bb1a2cb0fe962139d4eea3b6fc48f0b98b1e9df9cbd76f26a"
  }
 ]
