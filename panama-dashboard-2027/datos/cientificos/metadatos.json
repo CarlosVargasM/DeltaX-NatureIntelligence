@@ -1,0 +1,51 @@
+{
+ "esquema": "deltax.tabla-cientifica.v1",
+ "fecha": "2027-01-01",
+ "tablas": {
+  "especies_por_registrar.csv": {
+   "titulo": "Especies que faltan por registrar, estimador Chao1",
+   "tipo": "estimación",
+   "filas": 66,
+   "fuente": "GBIF, consulta del 1 de enero de 2027",
+   "periodo": "Registros hasta 2026; consulta del 1 de enero de 2027",
+   "columnas_y_unidades": {
+    "territorio": "código del maestro",
+    "grupo": "aves, plantas, mamíferos o insectos",
+    "registros": "número",
+    "vistas": "especies distintas",
+    "estimadas_minimo": "mínimo esperado",
+    "bajo": "límite del 95 %",
+    "alto": "límite del 95 %",
+    "completo_pct": "% ya registrado"
+   },
+   "control_de_calidad": "Intervalo del 95 % del estimador Chao1",
+   "notas": null,
+   "alcance_territorial": {
+    "aplica": true,
+    "aviso": "Cada fila describe las parcelas que el maestro asigna al territorio, no un límite confirmado de la cooperativa. En los territorios en revisión hay señales de que esas parcelas no corresponden a su finca: no use sus filas como dato de la cooperativa.",
+    "en_revision": [
+     "SV-02",
+     "SV-04",
+     "SV-05",
+     "SV-06",
+     "SV-07",
+     "SV-08",
+     "SV-10",
+     "SV-17",
+     "SV-18",
+     "SV-20",
+     "SV-21",
+     "SV-23",
+     "SV-25"
+    ],
+    "detalle": "DeltaX-MRV, panama-dashboard-2027/consumo/alcance_territorial.json"
+   },
+   "licencia": "Cálculo de DeltaX sobre registros CC0, CC BY y CC BY-NC",
+   "programa": "brechas_calculo.py",
+   "actualizacion": "Semestral",
+   "la_pueden_leer": [],
+   "bytes": 2397,
+   "sha256": "1c7ebeae6189d1af5a163d059b7e5bea9353917f999ad944e37d2d81491be496"
+  }
+ }
+}
